@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scheduling Waiting Time Practice – A Level Computer Science</title>
+<meta name="claude:search" content="Interactive A Level computer science exercise. Students calculate finish and waiting times for FCFS, SJF, SRTF and Round Robin scheduling on randomly generated questions, get instant marking, drag and drop blocks to build the Gantt chart themselves, then watch a step-by-step visualiser. Like a scheduling quiz or CPU scheduling calculator.">
+<style>
+:root{--bg:#f7f6f2;--surface:#fff;--text:#1d1d1b;--muted:#6b6a64;--border:#dcdad2;--accent:#2f6fdb;--accent-soft:#e6eefc;--ok:#1f7a3d;--okbg:#e4f4ea;--bad:#c0392b;--badbg:#fbe9e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--surface:#212328;--text:#ececea;--muted:#9a9a94;--border:#34363c;--accent:#6ea0ff;--accent-soft:#25314a;--ok:#5fcf86;--okbg:#1d3326;--bad:#ff7b6b;--badbg:#3b2220}}
+:root[data-theme="dark"]{--bg:#17181b;--surface:#212328;--text:#ececea;--muted:#9a9a94;--border:#34363c;--accent:#6ea0ff;--accent-soft:#25314a;--ok:#5fcf86;--okbg:#1d3326;--bad:#ff7b6b;--badbg:#3b2220}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:14px clamp(14px,4vw,40px) 6px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(20px,3.4vw,28px);margin:2px 0;line-height:1.2}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.stats{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px clamp(14px,4vw,40px)}
+.tabs button{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:99px;padding:6px 16px;white-space:nowrap}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.stage{flex:1;overflow-y:auto;padding:8px clamp(14px,4vw,40px) 28px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start;max-width:1280px;margin:0 auto}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;animation:in .35s ease both;max-width:1280px;margin:0 auto}
+.cols .card{margin:0}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:1px 10px;font-size:12px;font-weight:600}
+.q{margin:0 0 6px}.small{font-size:13px;color:var(--muted);margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+input{font:inherit;width:84px;padding:5px 7px;border-radius:7px;border:1.5px solid var(--border);background:var(--bg);color:var(--text)}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:var(--bad);background:var(--badbg)}
+.dot{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:24px;border-radius:7px;color:#fff;font-weight:700;font-size:12px}
+.fb{margin-top:8px;padding:9px 12px;border-radius:9px;font-size:14px;display:none}
+.fb.show{display:block}.fb.good{background:var(--okbg);color:var(--ok)}.fb.mid{background:var(--accent-soft)}
+.hint,.work{margin-top:8px;padding:9px 12px;border-radius:9px;background:var(--bg);border:1px dashed var(--border);font-size:14px;display:none}
+.hint.show,.work.show{display:block}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.b{font:inherit;font-weight:600;font-size:14px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 13px}
+button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.b:hover{border-color:var(--accent)}button.b:disabled{opacity:.4;cursor:default}
+.gantt{position:relative;height:50px;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--border)}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border-right:1px solid rgba(255,255,255,.55)}
+.cover{position:absolute;right:0;top:0;bottom:0;width:100%;background:var(--bg);transition:width .3s linear}
+.axis{position:relative;height:24px;margin-top:4px;font-size:12px;color:var(--muted)}
+.tick{position:absolute;top:0;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+.tick.on{opacity:1}.tick::before{content:"";display:block;width:1px;height:6px;background:var(--muted);margin:0 auto 2px}
+.status{display:grid;grid-template-columns:auto auto 1fr;gap:6px 18px;margin:10px 0;align-items:center}
+.k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.clk{font:700 20px ui-monospace,Menlo,monospace}
+.rq{display:flex;gap:5px;min-height:24px;align-items:center;flex-wrap:wrap}.rq i{font-style:normal;color:var(--muted);font-size:13px}
+.row{display:grid;grid-template-columns:36px 1fr minmax(120px,170px);gap:8px;align-items:center;margin:5px 0;font-size:12.5px}
+.trk{height:11px;background:var(--bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:100%;transition:width .3s linear}
+.st{color:var(--muted);text-align:right}.st.run{color:var(--accent);font-weight:700}
+.log{font-size:13px;color:var(--muted);min-height:84px;margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.log div{animation:in .3s both;margin:2px 0}.log div:last-child{color:var(--text);font-weight:600}
+.info ol,.info ul{margin:0;padding-left:20px}.info li{margin:4px 0}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:700px){.ig{grid-template-columns:1fr}}
+details summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+.mode{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.mode button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--muted);border-radius:99px;padding:5px 12px}
+.mode button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.d-tray{display:flex;flex-wrap:wrap;gap:12px;padding:10px;border:1.5px dashed var(--border);border-radius:10px;margin:8px 0;background:var(--bg)}
+.d-tr{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.d-blk{width:34px;height:34px;border-radius:7px;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.d-blk.off{opacity:.25;cursor:default}.d-blk.sel{outline:3px solid var(--accent);outline-offset:2px}
+.d-blk.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;transform:scale(1.12)}
+.d-scroll{overflow-x:auto;padding:4px 2px 8px}.d-line{display:flex;width:max-content}
+.d-slot{width:38px;flex:none;text-align:center}
+.d-a{font-size:10px;font-weight:700;color:var(--accent);height:14px;white-space:nowrap;overflow:visible}
+.d-box{height:42px;margin:0 1px;border:1.5px dashed var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.d-slot.over .d-box{border-color:var(--accent);background:var(--accent-soft)}
+.d-box.ok{border:2px solid var(--ok)}.d-box.bad{border:2px solid var(--bad)}
+.d-box .d-blk{width:32px;height:32px}
+.d-t{font-size:11px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div><div class="eyebrow">A Level Computer Science · Scheduling</div><h1>Waiting time practice</h1></div><div class="stats" id="stats"></div></div>
+<div class="tabs" id="tabs"></div>
+<div class="stage"><div class="cols"><div class="card" id="left"></div><div class="card" id="right"></div></div>
+<details class="card info" id="info" open style="margin-top:16px"></details></div>
+</div>
+<script>
+const COL=["#4f9d0f","#2f80d8","#d9780a","#8a3fb8","#c2410c"];
+const ALG={
+fcfs:{n:"FCFS",t:"First Come First Served",tag:"Non-preemptive",rule:"Processes run in order of arrival. If two arrive together, the lower process number goes first.",
+ fn:["Processes are queued in the order they arrive (first in, first out).","The CPU is given to the process at the front of the queue.","It is non-preemptive: the process runs until it finishes.","Only then is the next process taken from the front of the queue."],
+ ben:["Simple to understand and implement.","Fair in arrival order, so no process is starved."]},
+sjf:{n:"SJF",t:"Shortest Job First",tag:"Non-preemptive",rule:"When the CPU is free, choose the ready process with the shortest burst time. If burst times are equal, choose the one that arrived first. A running process is never interrupted.",
+ fn:["Processes are queued as they arrive.","The process with the shortest burst time is selected first and executed.","It continues until complete (or is put in a waiting state): it is non-preemptive.","If shorter jobs keep arriving, longer jobs can be starved."],
+ ben:["Short jobs don’t wait for long ones, which greatly reduces the average waiting time.","Higher throughput of processes."]},
+srtf:{n:"SRTF",t:"Shortest Remaining Time First",tag:"Preemptive",rule:"At every millisecond, run the ready process with the shortest remaining time. A newly arrived process preempts the running one only if its time is strictly shorter. On a tie, the earlier arrival goes first.",
+ fn:["Processes are queued as they arrive.","The process with the shortest burst time (remaining time) is executed first.","It is preemptive: when a process with a shorter burst time arrives, the running process is replaced.","Shorter processes keep being chosen over longer ones, so long jobs can starve."],
+ ben:["Processes with a short burst time are processed very quickly.","Waiting time is minimised."]},
+rr:{n:"Round Robin",t:"Round Robin",tag:"Preemptive",rule:"Each process runs for at most one time quantum, then goes to the back of the queue. If a process arrives at the same moment a quantum ends, the new arrival joins the queue before the preempted process.",
+ fn:["Processes are queued as they arrive.","It is preemptive: each process gets a fixed time quantum (equal time slice).","When the slice ends, the process state is saved and it goes to the back of the queue.","The next process runs; its previous state is restored if needed.","If a process finishes within its slice, the next one starts straight away."],
+ ben:["Reduces average response time by limiting each process to a fixed time.","No starvation: every process gets a turn."]}
+};
+const L=i=>"P"+(i+1),fmt=x=>+(+x).toFixed(2),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const chip=p=>'<span class="dot" style="background:'+COL[p]+'">P'+(p+1)+'</span>';
+function sim(c){
+ const n=c.bur.length,rem=[...c.bur],tl=[],qs=[],ev={},comp=[];
+ let cur=-1,qn=0,rq=[],t=0,pre=false;
+ const add=(k,s)=>{(ev[k]=ev[k]||[]).push(s)};
+ const kf=c.algo==="sjf"?i=>c.bur[i]:c.algo==="srtf"?i=>rem[i]:i=>c.arr[i];
+ const cmp=(a,b)=>kf(a)-kf(b)||c.arr[a]-c.arr[b]||a-b;
+ while(rem.some(r=>r>0)&&t<200){
+  for(let i=0;i<n;i++)if(c.arr[i]===t){if(c.algo==="rr")rq.push(i);add(t,L(i)+" arrives ("+c.bur[i]+" ms) and joins the ready queue");}
+  const ready=[...Array(n).keys()].filter(i=>c.arr[i]<=t&&rem[i]>0);
+  if(c.algo==="rr"){
+   if(cur>=0&&qn>=c.q){rq.push(cur);add(t,"Quantum of "+c.q+" ms used up: "+L(cur)+" is saved and goes to the back of the queue ("+rem[cur]+" ms left)");cur=-1;}
+   if(cur<0&&rq.length){cur=rq.shift();qn=0;}
+  }else{
+   const best=[...ready].sort(cmp)[0];
+   if(best!==undefined){
+    if(cur<0)cur=best;
+    else if(c.algo==="srtf"&&rem[best]<rem[cur]){add(t,L(best)+" ("+rem[best]+" ms) is shorter than "+L(cur)+" ("+rem[cur]+" ms left): "+L(cur)+" is preempted");pre=true;cur=best;}
+   }
+  }
+  if(cur<0){tl.push(-1);qs.push([]);t++;continue;}
+  if(tl[t-1]!==cur){
+   const oth=ready.filter(i=>i!==cur).sort(cmp).map(i=>L(i)+"("+(c.algo==="srtf"?rem[i]:c.bur[i])+")").join(", ");
+   const why={fcfs:"arrived earliest of the waiting processes",sjf:"has the shortest burst time ("+c.bur[cur]+" ms)"+(oth?" compared with "+oth:""),
+    srtf:"has the shortest remaining time ("+rem[cur]+" ms)"+(oth?" compared with "+oth:""),rr:"is at the front of the queue and gets up to "+c.q+" ms"}[c.algo];
+   add(t,L(cur)+" runs: it "+why.replace(/^is at/,"is at").replace(/^it /,""));
+  }
+  qs.push(c.algo==="rr"?[...rq]:ready.filter(i=>i!==cur).sort(cmp));
+  tl.push(cur);rem[cur]--;qn++;t++;
+  if(rem[cur]===0){comp[cur]=t;add(t,L(cur)+" finishes at t = "+t);cur=-1;}
+ }
+ const wt=comp.map((e,i)=>e-c.arr[i]-c.bur[i]),tot=wt.reduce((a,b)=>a+b,0);
+ const segs=[];tl.forEach((p,i)=>{const l=segs[segs.length-1];if(l&&l.p===p)l.e=i+1;else segs.push({p,s:i,e:i+1});});
+ return{tl,qs,ev,T:tl.length,comp,wt,tot,avg:tot/n,segs,pre};
+}
+function gen(algo){
+ for(let k=0;k<400;k++){
+  const n=4,arr=[0],bur=[];
+  for(let i=1;i<n;i++)arr.push(arr[i-1]+rnd(0,3));
+  for(let i=0;i<n;i++)bur.push(rnd(2,9));
+  const c={algo,arr,bur,q:rnd(2,4)},m=sim(c);
+  if(m.tl.includes(-1)||m.T>34)continue;
+  if(algo==="srtf"&&!m.pre)continue;
+  if(algo==="sjf"&&m.segs.every((g,i)=>g.p===i))continue;
+  return{c,m};
+ }
+ const c={algo,arr:[0,1,2,3],bur:[8,4,2,3],q:3};return{c,m:sim(c)};
+}
+let alg="sjf",P=null,D=0,timer=null,hint=0,tries=0,solved=0,done=false;
+const $=id=>document.getElementById(id);
+function newQ(a){
+ if(a)alg=a;pause();P=gen(alg);D=0;hint=0;done=false;
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.a===alg));
+ buildLeft();buildRight();buildInfo();viewR();stats();
+}
+function stats(){$("stats").textContent="Solved: "+solved+" · Checks: "+tries}
+function buildLeft(){
+ const {c,m}=P,A=ALG[alg];
+ const rows=c.bur.map((b,p)=>'<tr><td>'+chip(p)+'</td><td>'+c.arr[p]+'</td><td>'+b+'</td><td><input type="number" id="f'+p+'" aria-label="Finish time of P'+(p+1)+'"></td><td><input type="number" id="w'+p+'" aria-label="Waiting time of P'+(p+1)+'"></td></tr>').join("");
+ $("left").innerHTML='<h2>Exercise: '+A.t+' <span class="tag">'+A.tag+'</span></h2>'+
+ '<p class="q">The processes below arrive at the ready queue. Work out the finish time and the waiting time of each process'+(alg==="rr"?', using a <b>time quantum of '+c.q+' ms</b>':'')+', then the total and average waiting time. All times are in ms.</p>'+
+ '<p class="small"><b>Rule:</b> '+A.rule+'</p>'+
+ '<table><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Finish time</th><th>Waiting time</th></tr>'+rows+
+ '<tr><td colspan="4"><b>Total waiting time</b></td><td><input type="number" id="tot" aria-label="Total waiting time"></td></tr>'+
+ '<tr><td colspan="4"><b>Average waiting time</b> (2 d.p.)</td><td><input type="number" step="any" id="avg" aria-label="Average waiting time"></td></tr></table>'+
+ '<p class="small">Waiting time = Finish time − Arrival time − Burst time. Average = total ÷ number of processes.</p>'+
+ '<div class="fb" id="fb"></div><div class="hint" id="hint"></div><div class="work" id="work"></div>'+
+ '<div class="ctl"><button class="b pri" id="chk">Check answers</button><button class="b" id="hb">Hint (0/3)</button><button class="b" id="sw">Show working</button><button class="b" id="nq">New question</button></div>';
+ $("chk").onclick=check;$("nq").onclick=()=>newQ();$("hb").onclick=showHint;$("sw").onclick=showWork;
+ $("left").querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter")check()}));
+}
+function val(id){const v=$(id).value;return v===""?null:parseFloat(v)}
+function mark(id,truth,tol){const el=$(id),v=val(id);el.classList.remove("ok","bad");if(v===null)return null;const ok=Math.abs(v-truth)<=(tol||0)+1e-9;el.classList.add(ok?"ok":"bad");return ok}
+function check(){
+ const {c,m}=P,n=c.bur.length;let good=0,ans=0,wOK=0,fOK=0;
+ const tally=r=>{if(r!==null)ans++;if(r)good++;return r};
+ for(let p=0;p<n;p++){if(tally(mark("f"+p,m.comp[p])))fOK++;if(tally(mark("w"+p,m.wt[p])))wOK++;}
+ const tOK=tally(mark("tot",m.tot)),aOK=tally(mark("avg",m.avg,0.01)),total=2*n+2;
+ const fb=$("fb");fb.className="fb show";tries++;
+ if(!ans){fb.className="fb show mid";fb.textContent="Type in some answers first, then press Check.";stats();return}
+ if(good===total){fb.className="fb show good";fb.textContent="🎉 All "+total+" answers correct! Average waiting time = "+fmt(m.avg)+" ms.";if(!done){solved++;done=true}}
+ else{
+  let msg=good+" of "+total+" correct"+(ans<total?" ("+(total-ans)+" not yet answered)":"")+". ";
+  if(fOK<n&&ans>0)msg+="Re-check your finish times against the Gantt chart. ";
+  else if(wOK<n)msg+="Remember: waiting time = finish − arrival − burst. ";
+  if(wOK===n&&tOK===false)msg+="Your waiting times are right, so check your addition for the total. ";
+  if(tOK&&aOK===false)msg+="Average = total ÷ "+n+". ";
+  fb.className="fb show mid";fb.textContent=msg;
+ }
+ stats();
+}
+function showHint(){
+ const {m}=P;if(hint>=3)return;hint++;
+ const hs=[ALG[alg].rule,"Order of execution: "+m.segs.map(g=>L(g.p)+" ("+g.s+"–"+g.e+")").join(" → "),"Finish times: "+m.comp.map((e,i)=>L(i)+" = "+e).join(", ")];
+ const h=$("hint");h.className="hint show";h.innerHTML=hs.slice(0,hint).map((t,i)=>"<div><b>Hint "+(i+1)+":</b> "+t+"</div>").join("");
+ $("hb").textContent="Hint ("+hint+"/3)";if(hint===3)$("hb").disabled=true;
+}
+function showWork(){
+ const {c,m}=P;
+ m.comp.forEach((e,p)=>{$("f"+p).value=e;$("w"+p).value=m.wt[p]});$("tot").value=m.tot;$("avg").value=fmt(m.avg);
+ $("left").querySelectorAll("input").forEach(i=>{i.classList.remove("bad");i.classList.add("ok")});
+ const w=$("work");w.className="work show";
+ w.innerHTML=m.comp.map((e,p)=>"<div>"+L(p)+": "+e+" − "+c.arr[p]+" − "+c.bur[p]+" = <b>"+m.wt[p]+"</b></div>").join("")+"<div>Total = "+m.wt.join(" + ")+" = <b>"+m.tot+"</b></div><div>Average = "+m.tot+" ÷ "+c.bur.length+" = <b>"+fmt(m.avg)+" ms</b></div>";
+}
+function buildRight(){
+ const {c,m}=P,T=m.T;
+ const segs=m.segs.map(g=>'<div class="seg" style="left:'+g.s/T*100+'%;width:'+(g.e-g.s)/T*100+'%;background:'+COL[g.p]+'">P'+(g.p+1)+'</div>').join("");
+ let last=-9,ticks="";[0,...m.segs.map(g=>g.e)].forEach(b=>{if(b!==0&&(b-last)/T<0.04)return;last=b;ticks+='<div class="tick" data-t="'+b+'" style="left:'+b/T*100+'%">'+b+'</div>'});
+ const rows=c.bur.map((b,p)=>'<div class="row" data-p="'+p+'">'+chip(p)+'<div class="trk"><div class="fill" style="background:'+COL[p]+'"></div></div><div class="st"></div></div>').join("");
+ $("right").innerHTML='<div class="mode"><button data-m="dnd" class="on">✋ Build it: drag &amp; drop</button><button data-m="watch">▶ Watch the solution</button></div><div id="dnd"></div><div id="watch" hidden><h2>Watch the solution, step by step</h2><div class="gantt">'+segs+'<div class="cover"></div></div><div class="axis">'+ticks+'</div>'+
+ '<div class="status"><div><div class="k">Clock</div><div class="clk"></div></div><div><div class="k">Running</div><div class="run"></div></div><div><div class="k">Ready queue (next first)</div><div class="rq"></div></div></div>'+rows+
+ '<div class="log"></div><div class="ctl"><button class="b" id="bk">◀ Back</button><button class="b pri" id="fw">Step ▶</button><button class="b" id="ev">Next event ▶▶</button><button class="b" id="pl">▶ Play</button><button class="b" id="rs">↺ Reset</button></div>'+
+ '<p class="small">Each step is 1 ms. Use “Next event” to jump to the next arrival, start or finish.</p></div>';buildDnd();
+ $("bk").onclick=()=>{pause();D=Math.max(0,D-1);viewR()};
+ $("fw").onclick=()=>{pause();D=Math.min(T,D+1);viewR()};
+ $("ev").onclick=()=>{pause();const k=Object.keys(m.ev).map(Number).filter(x=>x>D).sort((a,b)=>a-b)[0];D=k===undefined?T:Math.min(k,T);viewR()};
+ $("rs").onclick=()=>{pause();D=0;viewR()};
+ $("pl").onclick=()=>{if(timer){pause();return}if(D>=T)D=0;timer=setInterval(()=>{D++;viewR();if(D>=T)pause()},500);viewR()};
+}
+function pause(){if(timer){clearInterval(timer);timer=null}if(P&&$("pl"))viewR()}
+function viewR(){
+ const {c,m}=P,T=m.T,r=$("right");
+ r.querySelector(".cover").style.width=(1-D/T)*100+"%";
+ r.querySelectorAll(".tick").forEach(e=>e.classList.toggle("on",+e.dataset.t<=D));
+ r.querySelector(".clk").textContent="t = "+D;
+ const run=D>0&&D<T?m.tl[D-1]:-1;
+ r.querySelector(".run").innerHTML=D===T?'<span class="small">all done ✓</span>':run>=0?chip(run):'<span class="small">not started</span>';
+ const q=D===0?[m.tl[0],...m.qs[0]]:D===T?[]:m.qs[D-1];
+ r.querySelector(".rq").innerHTML=q.length?q.map(chip).join("<i>→</i>"):"<i>empty</i>";
+ r.querySelectorAll(".row").forEach(w=>{
+  const p=+w.dataset.p;let used=0,waited=0;
+  for(let t=0;t<D;t++){if(m.tl[t]===p)used++;else if(c.arr[p]<=t&&used<c.bur[p])waited++}
+  const rm=c.bur[p]-used;w.querySelector(".fill").style.width=rm/c.bur[p]*100+"%";
+  const st=w.querySelector(".st");st.className="st"+(run===p?" run":"");
+  st.textContent=c.arr[p]>D?"arrives at "+c.arr[p]:rm===0?"done · waited "+waited+" ms":(run===p?"running · ":"waiting · ")+rm+" left · waited "+waited;
+ });
+ const lines=[];Object.keys(m.ev).map(Number).filter(k=>k<=D).sort((a,b)=>a-b).forEach(k=>m.ev[k].forEach(t=>lines.push("t = "+k+": "+t)));
+ r.querySelector(".log").innerHTML=lines.slice(-4).map(t=>"<div>"+t+"</div>").join("");
+ $("bk").disabled=D===0;$("fw").disabled=D===T;$("ev").disabled=D===T;
+ $("pl").textContent=timer?"⏸ Pause":D===T?"↻ Replay":"▶ Play";
+}
+function buildInfo(){
+ const A=ALG[alg];
+ $("info").innerHTML='<summary>Function and benefit: '+A.t+'</summary><div class="ig"><div><h3>Function</h3><ol>'+A.fn.map(x=>"<li>"+x+"</li>").join("")+'</ol></div><div><h3>Benefit</h3><ul>'+A.ben.map(x=>"<li>"+x+"</li>").join("")+'</ul></div></div>';
+}
+let G=[],sel=null,drag=null,marks=null,dInit=false;
+const used=(p,skip)=>G.reduce((a,g,i)=>a+(g===p&&i!==skip?1:0),0);
+function dmsg(t,cls){const f=$("dfb");f.className="fb show "+(cls||"mid");f.textContent=t}
+function buildDnd(){
+ const {c,m}=P;G=Array(m.T).fill(null);sel=null;marks=null;
+ $("dnd").innerHTML='<h2>Build the Gantt chart</h2><p class="small">Drag 1 ms blocks from the tray into the timeline, in the order the CPU runs them under the <b>'+ALG[alg].t+'</b> rule. The number under each box is its start time, and ▼ marks an arrival. On a touch screen, tap a block, then tap a box. Tap a placed block to remove it.</p><div class="d-tray" id="dTray"></div><div class="d-scroll"><div class="d-line" id="dLine"></div></div><div class="fb" id="dfb"></div><div class="ctl"><button class="b pri" id="dChk">Check chart</button><button class="b" id="dHint">Hint: next block</button><button class="b" id="dClr">Clear</button><button class="b" id="dFill" hidden>Fill finish times from my chart</button></div>';
+ $("dChk").onclick=dCheck;$("dHint").onclick=dHint;$("dClr").onclick=()=>{G=G.map(()=>null);chg()};$("dFill").onclick=dFill;
+ $("right").querySelectorAll(".mode button").forEach(b=>b.onclick=()=>{pause();const w=b.dataset.m==="watch";$("dnd").hidden=w;$("watch").hidden=!w;$("right").querySelectorAll(".mode button").forEach(x=>x.classList.toggle("on",x===b));if(w)viewR()});
+ const d=$("dnd");
+ d.addEventListener("pointerdown",e=>{const b=e.target.closest(".d-blk");if(!b||b.classList.contains("off"))return;e.preventDefault();drag={p:+b.dataset.p,from:b.dataset.from,x:e.clientX,y:e.clientY,moved:false}});
+ d.addEventListener("click",e=>{const s=e.target.closest(".d-slot");if(s&&sel!==null&&!e.target.closest(".d-blk")){if(place(+s.dataset.i,sel))chg()}});
+ if(!dInit){dInit=true;document.addEventListener("pointermove",dMove);document.addEventListener("pointerup",dUp)}
+ renderDnd();
+}
+function chg(){marks=null;$("dFill").hidden=true;$("dfb").className="fb";renderDnd()}
+function renderDnd(){
+ const {c,m}=P;
+ $("dTray").innerHTML=c.bur.map((b,p)=>{const left=Math.max(0,b-used(p));return '<div class="d-tr"><div class="d-blk'+(left?"":" off")+(sel===p?" sel":"")+'" data-p="'+p+'" data-from="pal" style="background:'+COL[p]+'">P'+(p+1)+'</div>× '+left+' left</div>'}).join("");
+ $("dLine").innerHTML=G.map((g,i)=>{const ar=c.arr.map((a,p)=>a===i?"P"+(p+1):null).filter(Boolean);
+  return '<div class="d-slot" data-i="'+i+'"><div class="d-a">'+(ar.length?"▼"+ar.join(","):"")+'</div><div class="d-box'+(marks&&marks[i]?" "+marks[i]:"")+'">'+(g===null?"":'<div class="d-blk" data-p="'+g+'" data-from="'+i+'" style="background:'+COL[g]+'">P'+(g+1)+'</div>')+'</div><div class="d-t">'+i+'</div></div>'}).join("");
+}
+function place(i,p){if(used(p,i)>=P.c.bur[p]){dmsg("All "+P.c.bur[p]+" ms of P"+(p+1)+" are already placed. Remove one first.","mid");return false}G[i]=p;return true}
+function dMove(e){
+ if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;const g=document.createElement("div");g.className="d-blk ghost";g.style.background=COL[drag.p];g.textContent="P"+(drag.p+1);document.body.appendChild(g);drag.g=g}
+ if(drag.g){drag.g.style.left=e.clientX-17+"px";drag.g.style.top=e.clientY-17+"px";
+  document.querySelectorAll(".d-slot.over").forEach(s=>s.classList.remove("over"));
+  const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(".d-slot");if(s)s.classList.add("over")}
+}
+function dUp(e){
+ if(!drag)return;const d=drag;drag=null;if(d.g)d.g.remove();
+ document.querySelectorAll(".d-slot.over").forEach(s=>s.classList.remove("over"));
+ if(!d.moved){if(d.from==="pal")sel=sel===d.p?null:d.p;else G[+d.from]=null;chg();return}
+ const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(".d-slot"),tr=t&&t.closest("#dTray");
+ if(s){const i=+s.dataset.i;if(d.from==="pal"){if(!place(i,d.p))return}else{const j=+d.from,pv=G[i];G[i]=d.p;G[j]=pv}}
+ else if(tr&&d.from!=="pal")G[+d.from]=null;
+ chg();
+}
+function dCheck(){
+ const m=P.m,T=m.T;let ok=0,bad=0,empty=0;
+ marks=G.map((g,i)=>g===null?(empty++,null):g===m.tl[i]?(ok++,"ok"):(bad++,"bad"));
+ renderDnd();
+ if(ok===T){dmsg("🎉 Perfect Gantt chart! Read each process’s finish time from the end of its last block, then use the formula to find the waiting times.","good");$("dFill").hidden=false}
+ else dmsg(ok+" of "+T+" blocks correct"+(bad?", "+bad+" wrong (red)":"")+(empty?", "+empty+" empty":"")+". "+(bad?"Re-read the rule: "+ALG[alg].rule:"Keep going: fill every box."),"mid");
+}
+function dHint(){
+ const m=P.m,i=G.findIndex((g,k)=>g!==m.tl[k]);if(i<0)return;const p=m.tl[i];
+ if(used(p,i)>=P.c.bur[p]){const j=G.findIndex((g,k)=>k!==i&&g===p&&m.tl[k]!==p);if(j>=0)G[j]=null}
+ G[i]=p;chg();dmsg("Box "+i+" should be P"+(p+1)+". "+(m.ev[i]||[]).filter(s=>/runs|preempt/.test(s)).join(" "),"mid");
+}
+function dFill(){P.c.bur.forEach((b,p)=>{$("f"+p).value=G.lastIndexOf(p)+1});$("w0").focus();dmsg("Finish times filled in from your chart. Now work out the waiting times: finish − arrival − burst.","good")}
+$("tabs").innerHTML=Object.keys(ALG).map(k=>'<button data-a="'+k+'">'+ALG[k].n+'</button>').join("");
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)newQ(b.dataset.a)});
+newQ("sjf");
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CPU Scheduling Algorithms – Animated Slides</title>
+<meta name="claude:search" content="Animated slide deck on CPU scheduling algorithms: FCFS, SJF, SRTF and Round Robin. Each slide first animates the processes queuing up as they arrive, then steps through a Gantt chart with ready queue, remaining time and waiting-time calculation. Also known as an operating systems process scheduling lecture or visualiser.">
+<style>
+:root{--bg:#f7f6f2;--surface:#fff;--text:#1d1d1b;--muted:#6b6a64;--border:#dcdad2;--accent:#2f6fdb;--accent-soft:#e6eefc;--ok:#1f7a3d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--surface:#212328;--text:#ececea;--muted:#9a9a94;--border:#34363c;--accent:#6ea0ff;--accent-soft:#25314a;--ok:#5fcf86}}
+:root[data-theme="dark"]{--bg:#17181b;--surface:#212328;--text:#ececea;--muted:#9a9a94;--border:#34363c;--accent:#6ea0ff;--accent-soft:#25314a;--ok:#5fcf86}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{height:100%;display:flex;flex-direction:column}
+.stage{flex:1;overflow-y:auto;padding:20px clamp(14px,4vw,48px)}
+.slide{display:none;max-width:1180px;margin:0 auto}
+.slide.on{display:block;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(28px,5vw,48px);margin:6px 0 8px;line-height:1.1}
+h2{font-size:clamp(22px,3.4vw,32px);margin:4px 0 14px;line-height:1.2}
+h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+p.lead{color:var(--muted);font-size:18px;max-width:720px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:22px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+.info ol,.info ul{margin:0;padding-left:20px}
+.info li{margin:5px 0;opacity:0;animation:in .5s ease forwards;animation-delay:calc(var(--d)*140ms + 200ms)}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.grid4 button{all:unset;cursor:pointer;display:block;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;transition:transform .2s,border-color .2s}
+.grid4 button:hover{transform:translateY(-3px);border-color:var(--accent)}
+.grid4 b{display:block;font-size:18px;margin-bottom:4px}.grid4 span{color:var(--muted);font-size:14px}
+.procs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.dot{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;border-radius:7px;color:#fff;font-weight:700;font-size:13px}
+.gantt{position:relative;height:54px;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--border)}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border-right:1px solid rgba(255,255,255,.55)}
+.cover{position:absolute;right:0;top:0;bottom:0;width:100%;background:var(--bg);transition:width .3s linear}
+.axis{position:relative;height:26px;margin-top:4px;font-size:12px;color:var(--muted)}
+.tick{position:absolute;top:0;transform:translateX(-50%);opacity:0;transition:opacity .3s}
+.tick.on{opacity:1}.tick::before{content:"";display:block;width:1px;height:6px;background:var(--muted);margin:0 auto 2px}
+.status{display:grid;grid-template-columns:repeat(3,auto);gap:10px 18px;margin:12px 0;align-items:center;justify-content:start}
+.status .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.clk{font:700 22px ui-monospace,Menlo,monospace}
+.rq{display:flex;gap:5px;min-height:26px;align-items:center;flex-wrap:wrap}
+.rq i{font-style:normal;color:var(--muted);font-size:13px}
+.row{display:grid;grid-template-columns:40px 1fr 112px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.trk{height:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:100%;transition:width .3s linear}
+.st{color:var(--muted);text-align:right}.st.run{color:var(--accent);font-weight:700}
+.log{font-size:13px;color:var(--muted);min-height:78px;margin-top:8px;border-top:1px dashed var(--border);padding-top:8px}
+.log div{animation:in .3s both}.log div:last-child{color:var(--text);font-weight:600}
+.res{max-height:0;overflow:hidden;opacity:0;transition:all .5s ease}
+.res.show{max-height:340px;opacity:1;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.avg{margin-top:8px;font-size:17px;font-weight:700;color:var(--ok)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.b{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;padding:7px 14px}
+button.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.b:hover{border-color:var(--accent)}
+nav{display:flex;gap:6px;align-items:center;padding:10px clamp(10px,3vw,40px);border-top:1px solid var(--border);background:var(--surface)}
+.tabs{flex:1;display:flex;gap:6px;overflow-x:auto;justify-content:center}
+.tabs button{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--muted);border-radius:99px;padding:5px 12px;white-space:nowrap}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.qbox{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.qlane{display:flex;gap:6px;min-height:80px;padding:8px;margin-top:6px;border:1.5px dashed var(--border);border-radius:10px;background:var(--bg);align-items:stretch}
+.qb{min-width:58px;border-radius:7px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;padding:6px 2px;animation:drop .55s cubic-bezier(.2,.9,.3,1.2) both}
+.qb b{font-size:16px}.qb i{font-style:normal;opacity:.85;font-size:11px}
+@keyframes drop{from{opacity:0;transform:translateY(-38px) scale(.85)}to{opacity:1;transform:none}}
+.qlbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.qcap{font-size:13px;font-weight:600;min-height:40px;margin:6px 0}
+.info li.hl{background:var(--accent-soft);border-radius:6px;padding:2px 6px;margin-left:-6px}
+h3.sub{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="stage" id="stage"></div>
+<nav><button class="b" id="prev" aria-label="Previous slide">←</button><div class="tabs" id="tabs"></div><button class="b pri" id="next" aria-label="Next slide">→</button></nav>
+</div>
+<script>
+const NAMES=["intro","fcfs","sjf","srtf","rr","compare"],LABELS=["Intro","FCFS","SJF","SRTF","Round Robin","Compare"];
+const COL=["#4f9d0f","#2f80d8","#d9780a","#8a3fb8"];
+const ALG=[
+{algo:"fcfs",t:"First Come First Served (FCFS)",tag:"Non-preemptive · FIFO queue",arr:[0,0,0,0],bur:[23,4,9,3],
+ fn:["Processes are queued in the order they arrive (first in, first out).","The CPU is given to the process at the front of the queue.","It is non-preemptive: the process runs until it finishes.","Only then is the next process taken from the front of the queue."],
+ ben:["Simple to understand and implement.","Fair in arrival order, so no process is starved."],
+ note:"Drawback: the long job P1 makes every short job wait (the convoy effect)."},
+{algo:"sjf",t:"Shortest Job First (SJF)",tag:"Non-preemptive · shortest burst first",arr:[0,0,0,0],bur:[23,4,9,3],
+ fn:["Processes are queued as they arrive.","The process with the shortest burst time is selected first and executed.","It continues until complete (or is put in a waiting state): it is non-preemptive.","If shorter jobs keep arriving, longer jobs can be starved."],
+ ben:["Short jobs don’t wait for long ones, which greatly reduces the average waiting time.","Higher throughput of processes."],
+ note:"Burst times must be known in advance, which is not always possible."},
+{algo:"srtf",t:"Shortest Remaining Time First (SRTF)",tag:"Preemptive version of SJF",arr:[0,1,2,3],bur:[23,4,9,3],
+ fn:["Processes are queued as they arrive.","The process with the shortest burst time (remaining time) is executed first.","It is preemptive: when a process with a shorter burst time arrives, the running process is replaced.","Shorter processes keep being chosen over longer ones, so long jobs can starve."],
+ ben:["Processes with a short burst time are processed very quickly.","Waiting time is minimised."],
+ note:"Here the processes arrive at t = 0, 1, 2, 3 so that preemption can be seen."},
+{algo:"rr",t:"Round Robin (RR)",tag:"Preemptive · time quantum = 4 ms",arr:[0,0,0,0],bur:[23,4,9,3],q:4,
+ fn:["Processes are queued as they arrive.","It is preemptive: each process gets a fixed time quantum (equal time slice).","When the slice ends, the process state is saved and it goes to the back of the queue.","The next process runs; its previous state is restored if needed.","If a process finishes within its slice, the next one starts straight away."],
+ ben:["Reduces average response time by limiting each process to a fixed time.","No starvation: every process gets a turn."],
+ note:"Quantum used here: 4 ms."}
+];
+function sim(c){
+ const n=c.bur.length,rem=[...c.bur],tl=[],qs=[],ev={},comp=[],allZero=c.arr.every(a=>a===0);
+ let cur=-1,qn=0,rq=[],t=0;
+ const add=(k,s)=>{(ev[k]=ev[k]||[]).push(s)};
+ while(rem.some(r=>r>0)&&t<300){
+  if(allZero&&t===0){add(0,"All processes are queued at t = 0: P1, P2, P3, P4");}
+  for(let i=0;i<n;i++)if(c.arr[i]===t){if(c.algo==="rr")rq.push(i);if(!allZero)add(t,"P"+(i+1)+" arrives ("+c.bur[i]+" ms)");}
+  const ready=[...Array(n).keys()].filter(i=>c.arr[i]<=t&&rem[i]>0);
+  if(c.algo==="rr"){
+   if(cur>=0&&qn>=c.q){rq.push(cur);add(t,"Quantum over: P"+(cur+1)+" saved, back of queue ("+rem[cur]+" ms left)");cur=-1;}
+   if(cur<0&&rq.length){cur=rq.shift();qn=0;}
+  }else if(c.algo==="srtf"){
+   const b=ready.reduce((a,i)=>(a<0||rem[i]<rem[a])?i:a,cur);
+   if(cur>=0&&b!==cur)add(t,"P"+(b+1)+" ("+rem[b]+" ms) is shorter than P"+(cur+1)+" ("+rem[cur]+" left): preempt");
+   cur=b;
+  }else if(cur<0){
+   const key=c.algo==="sjf"?i=>c.bur[i]:i=>c.arr[i];
+   cur=ready.reduce((a,i)=>(a<0||key(i)<key(a))?i:a,-1);
+  }
+  if(cur<0){tl.push(-1);qs.push([]);t++;continue;}
+  if(tl[t-1]!==cur)add(t,"P"+(cur+1)+" starts running");
+  const key2=c.algo==="rr"?null:c.algo==="srtf"?i=>rem[i]:c.algo==="sjf"?i=>c.bur[i]:i=>c.arr[i];
+  qs.push(c.algo==="rr"?[...rq]:ready.filter(i=>i!==cur).sort((a,b)=>key2(a)-key2(b)||a-b));
+  tl.push(cur);rem[cur]--;qn++;t++;
+  if(rem[cur]===0){comp[cur]=t;add(t,"P"+(cur+1)+" completes");cur=-1;}
+ }
+ const wt=comp.map((e,i)=>e-c.arr[i]-c.bur[i]),avg=wt.reduce((a,b)=>a+b,0)/n;
+ const segs=[];tl.forEach((p,i)=>{const l=segs[segs.length-1];if(l&&l.p===p)l.e=i+1;else segs.push({p,s:i,e:i+1});});
+ return{tl,qs,ev,T:tl.length,comp,wt,avg,segs};
+}
+const S=ALG.map(a=>({a,sim:sim(a),D:0,timer:null,speed:1}));
+const chip=p=>'<span class="dot" style="background:'+COL[p]+'">P'+(p+1)+'</span>';
+const fmt=x=>+x.toFixed(2);
+function build(i){
+ const s=S[i-1],a=s.a,m=s.sim,T=m.T;
+ const procs=a.bur.map((b,p)=>'<span class="pc">'+chip(p)+'arrives '+a.arr[p]+' · burst '+b+' ms</span>').join("");
+ const segs=m.segs.map(g=>'<div class="seg" style="left:'+g.s/T*100+'%;width:'+(g.e-g.s)/T*100+'%;background:'+COL[g.p]+'">P'+(g.p+1)+'</div>').join("");
+ let last=-9,ticks="";
+ [0,...m.segs.map(g=>g.e)].forEach(b=>{if((b-last)/T<0.035&&b!==0)return;last=b;ticks+='<div class="tick" data-t="'+b+'" style="left:'+b/T*100+'%">'+b+'</div>';});
+ const rows=a.bur.map((b,p)=>'<div class="row" data-p="'+p+'">'+chip(p)+'<div class="trk"><div class="fill" style="background:'+COL[p]+'"></div></div><div class="st"></div></div>').join("");
+ const res=a.bur.map((b,p)=>'<tr><td>'+chip(p)+'</td><td>'+m.comp[p]+'</td><td>'+m.comp[p]+' − '+a.arr[p]+' − '+b+'</td><td><b>'+m.wt[p]+' ms</b></td></tr>').join("");
+ return '<section class="slide" id="s'+i+'"><div class="eyebrow">Algorithm '+i+' of 4 · <span class="tag">'+a.tag+'</span></div><h2>'+a.t+'</h2><div class="cols">'+
+ '<div class="card info"><h3>Function</h3><ol>'+a.fn.map((x,k)=>'<li style="--d:'+k+'">'+x+'</li>').join("")+'</ol><h3>Benefit</h3><ul>'+a.ben.map((x,k)=>'<li style="--d:'+(k+a.fn.length)+'">'+x+'</li>').join("")+'</ul><p class="note">'+a.note+'</p></div>'+
+ '<div class="card"><div class="procs">'+procs+'</div><div class="qbox"><div class="k">Step 1 · The processes are queued as they arrive</div><div class="qlane"></div><div class="qlbl"><span>◀ front of queue (served first)</span><span>back of queue ▶</span></div><div class="qcap"></div><button class="b" data-a="queue">↻ Replay queue</button></div><h3 class="sub">Then the CPU schedules them</h3><div class="gantt">'+segs+'<div class="cover"></div></div><div class="axis">'+ticks+'</div>'+
+ '<div class="status"><div><div class="k">Clock</div><div class="clk">0 ms</div></div><div><div class="k">Running</div><div class="run"></div></div><div><div class="k">Ready queue</div><div class="rq"></div></div></div>'+rows+
+ '<div class="log"></div><div class="res"><table><tr><th>Process</th><th>Finish</th><th>Waiting = finish − arrival − burst</th><th>Wait</th></tr>'+res+'</table><div class="avg">Average waiting time = ('+m.wt.join(" + ")+') / 4 = '+fmt(m.avg)+' ms</div></div>'+
+ '<div class="ctl"><button class="b pri" data-a="play">▶ Play</button><button class="b" data-a="step">Step +1 ms</button><button class="b" data-a="reset">↺ Reset</button><button class="b" data-a="speed">Speed 1×</button></div></div></div></section>';
+}
+function view(i){
+ const s=S[i-1],{a,sim:m,D}=s,T=m.T,r=document.getElementById("s"+i);
+ const cv=r.querySelector(".cover");cv.style.transition="width "+Math.min(300,450/s.speed)+"ms linear";cv.style.width=(1-D/T)*100+"%";
+ r.querySelectorAll(".tick").forEach(e=>e.classList.toggle("on",+e.dataset.t<=D));
+ r.querySelector(".clk").textContent=D+" ms";
+ const run=D>0&&D<T?m.tl[D-1]:-1;
+ r.querySelector(".run").innerHTML=D===T?'<span class="note">all done ✓</span>':run>=0?chip(run):'<span class="note">not started</span>';
+ const q=D===0?[m.tl[0],...m.qs[0]]:D===T?[]:m.qs[D-1];
+ r.querySelector(".rq").innerHTML=q.length?q.map(chip).join('<i>→</i>'):'<i>empty</i>';
+ r.querySelectorAll(".row").forEach(w=>{const p=+w.dataset.p,used=m.tl.slice(0,D).filter(x=>x===p).length,rm=a.bur[p]-used;
+  w.querySelector(".fill").style.width=rm/a.bur[p]*100+"%";const st=w.querySelector(".st");
+  st.className="st"+(run===p?" run":"");
+  st.textContent=a.arr[p]>D?"arrives at "+a.arr[p]:rm===0?"done ✓":(run===p?"running · ":"waiting · ")+rm+" ms left";});
+ const keys=Object.keys(m.ev).map(Number).filter(k=>k<=D).sort((x,y)=>x-y);
+ const lines=[];keys.forEach(k=>m.ev[k].forEach(t=>lines.push("t = "+k+": "+t)));
+ r.querySelector(".log").innerHTML=lines.slice(-4).map(t=>"<div>"+t+"</div>").join("");
+ r.querySelector(".res").classList.toggle("show",D===T);
+ r.querySelector('[data-a="play"]').textContent=s.timer?"⏸ Pause":(D===T?"↻ Replay":"▶ Play");
+}
+function pause(i){const s=S[i-1];clearInterval(s.timer);s.timer=null;view(i)}
+function play(i){const s=S[i-1];if(s.timer){pause(i);return}if(s.D>=s.sim.T)s.D=0;
+ s.timer=setInterval(()=>{if(s.D>=s.sim.T){pause(i);return}s.D++;view(i);if(s.D>=s.sim.T)pause(i)},450/s.speed);view(i)}
+function go(n){
+ if(n<0||n>=NAMES.length)return;
+ S.forEach((s,k)=>{if(s.timer)pause(k+1)});
+ document.querySelectorAll(".slide").forEach((e,k)=>e.classList.toggle("on",k===n));
+ document.querySelectorAll(".tabs button").forEach((e,k)=>e.classList.toggle("on",k===n));
+ cur=n;document.getElementById("stage").scrollTop=0;
+ if(location.hash!=="#"+NAMES[n])location.hash=NAMES[n];
+ if(n>=1&&n<=4){const s=S[n-1];s.D=0;view(n);qAnim(n,()=>{setTimeout(()=>{if(cur===n&&!s.timer&&s.D===0)play(n)},700)})}
+}
+const QT={};
+function qAnim(i,cb){
+ const a=S[i-1].a,r=document.getElementById("s"+i),lane=r.querySelector(".qlane"),cap=r.querySelector(".qcap"),li=r.querySelector(".info ol li");
+ (QT[i]||[]).forEach(clearTimeout);QT[i]=[];lane.innerHTML="";cap.textContent="Waiting for processes to arrive…";
+ if(li)li.classList.add("hl");
+ const order=a.bur.map((b,p)=>p).sort((x,y)=>a.arr[x]-a.arr[y]||x-y),zero=a.arr.every(v=>v===0),nm=p=>"P"+(p+1);
+ order.forEach((p,k)=>{QT[i].push(setTimeout(()=>{
+  const d=document.createElement("div");d.className="qb";d.style.flex=a.bur[p]+" 1 0";d.style.background=COL[p];
+  d.innerHTML="<b>"+nm(p)+"</b><span>"+a.bur[p]+" ms</span><i>arrives t = "+a.arr[p]+"</i>";lane.appendChild(d);
+  cap.textContent="t = "+a.arr[p]+": "+nm(p)+" arrives (burst "+a.bur[p]+" ms) and joins the back of the queue"+(k?", behind "+order.slice(0,k).map(nm).join(", "):" (front of the queue)")+".";
+ },500+k*900))});
+ QT[i].push(setTimeout(()=>{cap.textContent="Queue complete: "+order.map(nm).join(" → ")+(zero?" (all arrived at t = 0, so they queue in order P1 to P4).":" (queued in order of arrival).");if(li)li.classList.remove("hl");if(cb)cb()},500+order.length*900+300));
+}
+let cur=0;
+function init(){
+ const st=document.getElementById("stage");
+ let h='<section class="slide" id="s0"><div class="eyebrow">Operating Systems · Process Management</div><h1>CPU Scheduling Algorithms</h1><p class="lead">How does the scheduler choose which process in the ready queue gets the CPU next? Watch each algorithm build its Gantt chart, one millisecond at a time, using the same four processes: P1 = 23 ms, P2 = 4 ms, P3 = 9 ms, P4 = 3 ms.</p><div class="grid4">'+
+ ALG.map((a,k)=>'<button data-go="'+(k+1)+'"><b>'+(k+1)+'. '+a.t+'</b><span>'+a.tag+'</span></button>').join("")+'</div><p class="note">Tip: use ← → to change slides and Space to play or pause.</p></section>';
+ for(let i=1;i<=4;i++)h+=build(i);
+ const rows=S.map((s,k)=>'<tr><td><b>'+s.a.t+'</b></td><td>'+(s.a.algo==="fcfs"||s.a.algo==="sjf"?"No":"Yes")+'</td><td>'+({fcfs:"Earliest arrival",sjf:"Shortest burst",srtf:"Shortest remaining time",rr:"Next in queue, fixed quantum"})[s.a.algo]+'</td><td><b>'+fmt(s.sim.avg)+' ms</b></td><td>'+(s.a.algo==="fcfs"||s.a.algo==="rr"?"No":"Possible for long jobs")+'</td></tr>').join("");
+ h+='<section class="slide" id="s5"><div class="eyebrow">Summary</div><h2>Comparing the four algorithms</h2><div class="card"><table><tr><th>Algorithm</th><th>Preemptive</th><th>Chooses</th><th>Avg waiting</th><th>Starvation</th></tr>'+rows+'</table></div><p class="note">SRTF uses staggered arrival times (0, 1, 2, 3 ms) to show preemption, so its average is not a like-for-like comparison. SJF and SRTF give the lowest waiting times but need burst times in advance; Round Robin trades a higher average wait for fairness and quick response.</p></section>';
+ st.innerHTML=h;
+ document.getElementById("tabs").innerHTML=LABELS.map((l,k)=>'<button data-go="'+k+'">'+l+'</button>').join("");
+ document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){go(+g.dataset.go);return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const i=+b.closest(".slide").id.slice(1),s=S[i-1];
+  const act=b.dataset.a;
+  if(act==="play")play(i);
+  else if(act==="step"){if(s.timer)pause(i);if(s.D<s.sim.T)s.D++;view(i)}
+  else if(act==="reset"){if(s.timer)pause(i);s.D=0;view(i)}
+  else if(act==="queue"){if(s.timer)pause(i);qAnim(i)}
+  else if(act==="speed"){s.speed=s.speed===1?2:s.speed===2?4:1;b.textContent="Speed "+s.speed+"×";if(s.timer){pause(i);play(i)}}
+ });
+ document.getElementById("prev").onclick=()=>go(cur-1);
+ document.getElementById("next").onclick=()=>go(cur+1);
+ document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight")go(cur+1);else if(e.key==="ArrowLeft")go(cur-1);
+  else if(e.key===" "&&cur>=1&&cur<=4){e.preventDefault();play(cur)}
+ });
+ window.addEventListener("hashchange",()=>{const k=NAMES.indexOf(location.hash.slice(1));if(k>=0&&k!==cur)go(k)});
+ const k=NAMES.indexOf(location.hash.slice(1));go(k>=0?k:0);
+}
+init();
+</script>
+</body>
+</html>
